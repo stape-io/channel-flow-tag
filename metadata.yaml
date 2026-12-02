@@ -1,6 +1,8 @@
 homepage: 'https://stape.io/'
 documentation: 'https://github.com/stape-io/channel-flow-tag'
 versions:
+  - sha: d84875c5cc0e5120205b587f5b9394d524971ecb
+    changeNotes: Add option to limit cookie size (trims oldest channels, keeps the first). Add cookie domain, SameSite and HttpOnly options.
   - sha: f89f080802e23ecb39930929a26f2580367a4d3d
     changeNotes: BREAKING CHANGE - Cookie values are now URI-encoded by default. Add option to store them unencoded. Fix crash on cookies with malformed URI encoding.
   - sha: 52cbad79d2fff42f68edc123eb2a1d36ae11459c
