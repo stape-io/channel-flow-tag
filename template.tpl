@@ -116,7 +116,15 @@ ___TEMPLATE_PARAMETERS___
         "checkboxText": "Store last occurred UTM parameters",
         "simpleValueType": true,
         "help": "Stores values of all parameters inside the cookies if any occur inside the URL: \n\u003cbr\u003e\n\u003cul\u003e\n\u003cli\u003eutm_source\u003c/li\u003e\n\u003cli\u003eutm_medium\u003c/li\u003e\n\u003cli\u003eutm_campaign\u003c/li\u003e\n\u003cli\u003eutm_content\u003c/li\u003e\n\u003cli\u003eutm_term\u003c/li\u003e\n\u003c/ul\u003e\nCookies used:\n\u003cbr\u003e\n\u003cul\u003e\n\u003cli\u003eutm_source\u003c/li\u003e\n\u003cli\u003eutm_medium\u003c/li\u003e\n\u003cli\u003eutm_campaign\u003c/li\u003e\n\u003cli\u003eutm_content\u003c/li\u003e\n\u003cli\u003eutm_term\u003c/li\u003e\n\u003c/ul\u003e"
-      },
+      }
+    ]
+  },
+  {
+    "type": "GROUP",
+    "name": "cookieSettingsGroup",
+    "displayName": "Cookie Settings",
+    "groupStyle": "ZIPPY_CLOSED",
+    "subParams": [
       {
         "type": "TEXT",
         "name": "cookieTime",
@@ -136,12 +144,99 @@ ___TEMPLATE_PARAMETERS___
         "alwaysInSummary": true
       },
       {
+        "type": "TEXT",
+        "name": "cookieDomain",
+        "displayName": "Cookie Domain",
+        "simpleValueType": true,
+        "valueHint": "example.com",
+        "help": "Use this option to override the cookie domain. \n\u003cbr\u003e \nEnter your website\u0027s top-level domain as a fixed value (e.g., example.com). \n\u003cbr\u003e\n If left empty or using the \"auto\" value, the domain will be automatically determined by the server container using the following priority: \u003cul\u003e \n\u003cli\u003eDomain of the \u003ci\u003eForwarded\u003c/i\u003e header (if present).\u003c/li\u003e\n\u003cli\u003eDomain of the \u003ci\u003eX-Forwarded-Host\u003c/i\u003e header (if present).\u003c/li\u003e\n\u003cli\u003eDomain of the \u003ci\u003eHost\u003c/i\u003e header.\u003c/li\u003e\n\u003c/ul\u003e",
+        "defaultValue": "auto"
+      },
+      {
+        "type": "SELECT",
+        "name": "cookieSameSite",
+        "displayName": "Cookie SameSite",
+        "macrosInSelect": false,
+        "selectItems": [
+          {
+            "value": "none",
+            "displayValue": "None"
+          },
+          {
+            "value": "lax",
+            "displayValue": "Lax"
+          },
+          {
+            "value": "strict",
+            "displayValue": "Strict"
+          }
+        ],
+        "simpleValueType": true,
+        "help": "\u003ca href\u003d\"https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#samesitesamesite-value\" target\u003d\"_blank\"\u003eLearn more\u003c/a\u003e.",
+        "defaultValue": "lax"
+      },
+      {
+        "type": "SELECT",
+        "name": "cookieHttpOnly",
+        "displayName": "Cookie HTTP Only Flag",
+        "macrosInSelect": false,
+        "selectItems": [
+          {
+            "value": false,
+            "displayValue": "false"
+          },
+          {
+            "value": true,
+            "displayValue": "true"
+          }
+        ],
+        "simpleValueType": true,
+        "help": "Forbids JavaScript from accessing the cookie if \u003ci\u003etrue\u003c/i\u003e.\n\u003cbr\u003e\u003cbr\u003e\nKeep it \u003ci\u003efalse\u003c/i\u003e if the cookies are read in the browser (e.g. by a Web GTM \u003ci\u003e1st Party Cookie\u003c/i\u003e variable).",
+        "defaultValue": false
+      },
+      {
         "type": "CHECKBOX",
         "name": "noEncodeCookie",
         "checkboxText": "Do not encode cookie values",
         "simpleValueType": true,
         "help": "By default, cookie values are URI-encoded before being stored (e.g. \u003ci\u003egoogle/organic\u003c/i\u003e is stored as \u003ci\u003egoogle%2Forganic\u003c/i\u003e). This applies to the Channel Flow and UTM cookies.\n\u003cbr\u003e\u003cbr\u003e\nEnable this option to store the raw, unencoded values (the behavior of previous versions of this tag). Only do this if a system reading these cookies cannot decode them, since unencoded values may break some backends.",
         "defaultValue": false
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "limitCookieSize",
+        "checkboxText": "Limit cookie size",
+        "simpleValueType": true,
+        "help": "Keeps each cookie (name and value) within the \u003cb\u003eMaximum cookie size\u003c/b\u003e. Browsers drop cookies larger than 4096 bytes, and some web servers (e.g. nginx) reject requests whose Cookie header is too large with \u003ci\u003e400 Bad Request\u003c/i\u003e.\n\u003cbr\u003e\u003cbr\u003e\nWhen the \u003ci\u003echannel_flow\u003c/i\u003e cookie would exceed the limit, the oldest channels are removed to make room for the newest one. The first channel is always kept, so \u003ci\u003echannel_flow_first\u003c/i\u003e does not change.\n\u003cbr\u003e\u003cbr\u003e\nA cookie that still exceeds the limit (e.g. because of a very long UTM parameter value) is not set.",
+        "defaultValue": true
+      },
+      {
+        "type": "TEXT",
+        "name": "maxCookieSize",
+        "displayName": "Maximum cookie size",
+        "simpleValueType": true,
+        "help": "Maximum size of each cookie (name and value), between 100 and 4096 bytes. When cookies are encoded, the encoded size is used.\n\u003cbr\u003e\u003cbr\u003e\nLower it to keep the total Cookie header small.",
+        "valueUnit": "bytes",
+        "defaultValue": 4096,
+        "valueValidators": [
+          {
+            "type": "NON_EMPTY"
+          },
+          {
+            "type": "REGEX",
+            "args": [
+              "^(1[0-9]{2}|[2-9][0-9]{2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-6])$"
+            ],
+            "errorMessage": "Enter a whole number between 100 and 4096."
+          }
+        ],
+        "enablingConditions": [
+          {
+            "paramName": "limitCookieSize",
+            "paramValue": true,
+            "type": "EQUALS"
+          }
+        ]
       }
     ]
   },
@@ -215,12 +310,16 @@ const getEventData = require('getEventData');
 const getAllEventData = require('getAllEventData');
 const getCookieValues = require('getCookieValues');
 const decodeUriComponent = require('decodeUriComponent');
+const encodeUriComponent = require('encodeUriComponent');
 const setCookie = require('setCookie');
 const parseUrl = require('parseUrl');
 const makeString = require('makeString');
+const makeInteger = require('makeInteger');
 
 /*==============================================================================
 ==============================================================================*/
+
+const BROWSER_COOKIE_SIZE_LIMIT = 4096;
 
 const eventData = getAllEventData();
 
@@ -236,36 +335,27 @@ if (!parsedUrl) {
   return data.gtmOnFailure();
 }
 
-let channelFlow = getChannelFlow();
+const noEncodeCookie = !!data.noEncodeCookie;
+const maxCookieSize = getMaxCookieSize();
+
+const channelFlow = trimChannelFlow(getChannelFlow());
 
 if (!channelFlow) {
   return data.gtmOnFailure();
 }
 
 const cookieOptions = {
-  domain: 'auto',
+  domain: data.cookieDomain || 'auto',
   path: '/',
-  samesite: 'Lax',
+  samesite: data.cookieSameSite || 'Lax',
   secure: true,
-  httpOnly: false
+  httpOnly: isUIFieldTrue(data.cookieHttpOnly)
 };
 if (data.cookieTime > 0) cookieOptions['max-age'] = data.cookieTime;
 
-const noEncodeCookie = !!data.noEncodeCookie;
-
-setCookie('channel_flow', channelFlow, cookieOptions, noEncodeCookie);
-setCookie(
-  'channel_flow_first',
-  getFirstChannelFromChannelFlow(channelFlow),
-  cookieOptions,
-  noEncodeCookie
-);
-setCookie(
-  'channel_flow_last',
-  getLastChannelFromChannelFlow(channelFlow),
-  cookieOptions,
-  noEncodeCookie
-);
+writeCookie('channel_flow', channelFlow);
+writeCookie('channel_flow_first', getFirstChannelFromChannelFlow(channelFlow));
+writeCookie('channel_flow_last', getLastChannelFromChannelFlow(channelFlow));
 
 if (data.storeFirstUTM) storeFirstUTM();
 if (data.storeLastUTM) storeLastUTM();
@@ -357,15 +447,53 @@ function getCurrentChannel() {
 }
 
 function getLastChannelFromChannelFlow(channelFlow) {
-  let channels = channelFlow.split(',');
+  const channels = channelFlow.split(',');
 
   return channels[channels.length - 1];
 }
 
 function getFirstChannelFromChannelFlow(channelFlow) {
-  let channels = channelFlow.split(',');
+  const channels = channelFlow.split(',');
 
   return channels[0];
+}
+
+function getMaxCookieSize() {
+  if (!data.limitCookieSize) return 0;
+
+  const size = makeInteger(data.maxCookieSize);
+  return size > 0 && size < BROWSER_COOKIE_SIZE_LIMIT ? size : BROWSER_COOKIE_SIZE_LIMIT;
+}
+
+function getCookieValueSize(value) {
+  const encodedValue = encodeUriComponent(value) || value;
+  if (!noEncodeCookie) return encodedValue.length;
+  // Each %XX escape stands for one byte of the raw UTF-8 value.
+  return encodedValue.length - 2 * (encodedValue.split('%').length - 1);
+}
+
+function getCookieSize(name, value) {
+  return name.length + 1 + getCookieValueSize(value);
+}
+
+function trimChannelFlow(channelFlow) {
+  if (!maxCookieSize || !channelFlow) return channelFlow;
+
+  const channels = channelFlow.split(',');
+  const separatorSize = getCookieValueSize(',');
+  let cookieSize = getCookieSize('channel_flow', channelFlow);
+
+  // The first channel is kept because channel_flow_first is derived from it.
+  while (cookieSize > maxCookieSize && channels.length > 2) {
+    cookieSize = cookieSize - getCookieValueSize(channels.splice(1, 1)[0]) - separatorSize;
+  }
+
+  return channels.join(',');
+}
+
+function writeCookie(name, value) {
+  if (maxCookieSize && getCookieSize(name, value) > maxCookieSize) return;
+  setCookie(name, value, cookieOptions, noEncodeCookie);
 }
 
 function storeFirstUTM() {
@@ -381,35 +509,25 @@ function storeFirstUTM() {
       parsedUrl.searchParams.utm_content ||
       parsedUrl.searchParams.utm_term)
   ) {
-    setCookie(
+    writeCookie(
       'utm_source_first',
-      parsedUrl.searchParams.utm_source ? makeString(parsedUrl.searchParams.utm_source) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_source ? makeString(parsedUrl.searchParams.utm_source) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_medium_first',
-      parsedUrl.searchParams.utm_medium ? makeString(parsedUrl.searchParams.utm_medium) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_medium ? makeString(parsedUrl.searchParams.utm_medium) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_campaign_first',
-      parsedUrl.searchParams.utm_campaign ? makeString(parsedUrl.searchParams.utm_campaign) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_campaign ? makeString(parsedUrl.searchParams.utm_campaign) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_content_first',
-      parsedUrl.searchParams.utm_content ? makeString(parsedUrl.searchParams.utm_content) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_content ? makeString(parsedUrl.searchParams.utm_content) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_term_first',
-      parsedUrl.searchParams.utm_term ? makeString(parsedUrl.searchParams.utm_term) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_term ? makeString(parsedUrl.searchParams.utm_term) : ''
     );
   }
 }
@@ -422,37 +540,31 @@ function storeLastUTM() {
     parsedUrl.searchParams.utm_content ||
     parsedUrl.searchParams.utm_term
   ) {
-    setCookie(
+    writeCookie(
       'utm_source',
-      parsedUrl.searchParams.utm_source ? makeString(parsedUrl.searchParams.utm_source) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_source ? makeString(parsedUrl.searchParams.utm_source) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_medium',
-      parsedUrl.searchParams.utm_medium ? makeString(parsedUrl.searchParams.utm_medium) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_medium ? makeString(parsedUrl.searchParams.utm_medium) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_campaign',
-      parsedUrl.searchParams.utm_campaign ? makeString(parsedUrl.searchParams.utm_campaign) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_campaign ? makeString(parsedUrl.searchParams.utm_campaign) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_content',
-      parsedUrl.searchParams.utm_content ? makeString(parsedUrl.searchParams.utm_content) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_content ? makeString(parsedUrl.searchParams.utm_content) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_term',
-      parsedUrl.searchParams.utm_term ? makeString(parsedUrl.searchParams.utm_term) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_term ? makeString(parsedUrl.searchParams.utm_term) : ''
     );
   }
+}
+
+function isUIFieldTrue(field) {
+  return [true, 'true'].indexOf(field) !== -1;
 }
 
 function isConsentGivenOrNotRequired(data, eventData) {
@@ -1603,6 +1715,154 @@ scenarios:
     assertThat(setCookieCalls).isEqualTo(9);
     assertApi('gtmOnSuccess').wasCalled();
     assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Cookie Options] Custom domain, SameSite and HttpOnly are applied to all
+    cookies'
+  code: |-
+    [
+      { domain: 'example.com', sameSite: 'strict', httpOnly: true, expected: { domain: 'example.com', samesite: 'strict', httpOnly: true } },
+      { domain: 'auto', sameSite: 'none', httpOnly: 'true', expected: { domain: 'auto', samesite: 'none', httpOnly: true } },
+      { domain: 'auto', sameSite: 'lax', httpOnly: false, expected: { domain: 'auto', samesite: 'lax', httpOnly: false } }
+    ].forEach((scenario) => {
+      const copyMockData = createMockData();
+      copyMockData.urlSource = 'https://demo.stape.io/?utm_source=src&utm_medium=med';
+      copyMockData.storeLastUTM = true;
+      copyMockData.cookieDomain = scenario.domain;
+      copyMockData.cookieSameSite = scenario.sameSite;
+      copyMockData.cookieHttpOnly = scenario.httpOnly;
+
+      const expectedOptions = {
+        domain: scenario.expected.domain,
+        path: '/',
+        samesite: scenario.expected.samesite,
+        secure: true,
+        httpOnly: scenario.expected.httpOnly,
+        'max-age': 63072000
+      };
+      const setCookieOptions = [];
+      mock('setCookie', (name, value, options) => {
+        setCookieOptions.push(options);
+      });
+
+      runCode(copyMockData);
+
+      assertThat(setCookieOptions).hasLength(8);
+      setCookieOptions.forEach((options) => assertThat(options).isEqualTo(expectedOptions));
+    });
+
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Cookie Size] Journey is not trimmed when the size limit is off or not reached'
+  code: |-
+    const channels = ['google/organic'];
+    for (let i = 100; i < 500; i++) channels.push('src' + i + '/cpc');
+    const longFlow = channels.join(',');
+
+    [
+      { limitCookieSize: undefined, cookie: longFlow },
+      { limitCookieSize: false, cookie: longFlow },
+      { limitCookieSize: true, cookie: 'google/organic,src100/cpc' }
+    ].forEach((scenario) => {
+      const copyMockData = createMockData();
+      copyMockData.referrerSource = 'https://stape.dev';
+      copyMockData.limitCookieSize = scenario.limitCookieSize;
+
+      mock('getCookieValues', (name) => (name === 'channel_flow' ? [scenario.cookie] : []));
+
+      runCode(copyMockData);
+
+      assertApi('setCookie').wasCalledWith('channel_flow', scenario.cookie + ',stape.dev/referral', cookieOptions, false);
+    });
+
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Cookie Size] Oldest channels after the first are removed to fit the
+    encoded or unencoded size'
+  code: |-
+    const channels = ['google/organic'];
+    for (let i = 10; i < 100; i++) channels.push('src' + i + '/cpc');
+
+    [
+      { noEncodeCookie: false, firstKept: 90 },
+      { noEncodeCookie: true, firstKept: 85 }
+    ].forEach((scenario) => {
+      const copyMockData = createMockData();
+      copyMockData.referrerSource = 'https://stape.dev';
+      copyMockData.limitCookieSize = true;
+      copyMockData.maxCookieSize = '200';
+      copyMockData.noEncodeCookie = scenario.noEncodeCookie;
+
+      const cookies = {};
+      mock('getCookieValues', (name) => (name === 'channel_flow' ? [channels.join(',')] : []));
+      mock('setCookie', (name, value) => {
+        cookies[name] = value;
+      });
+
+      runCode(copyMockData);
+
+      const expected = ['google/organic'];
+      for (let i = scenario.firstKept; i < 100; i++) expected.push('src' + i + '/cpc');
+      expected.push('stape.dev/referral');
+
+      assertThat(cookies.channel_flow).isEqualTo(expected.join(','));
+      assertThat(cookies.channel_flow_first).isEqualTo('google/organic');
+      assertThat(cookies.channel_flow_last).isEqualTo('stape.dev/referral');
+    });
+
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Cookie Size] Maximum size defaults to and is capped at 4096 bytes'
+  code: |-
+    const channels = ['google/organic'];
+    for (let i = 100; i < 400; i++) channels.push('src' + i + '/cpc');
+
+    const expected = ['google/organic'];
+    for (let i = 131; i < 400; i++) expected.push('src' + i + '/cpc');
+    expected.push('stape.dev/referral');
+
+    [undefined, '', 'abc', '0', '5000', 4096].forEach((maxCookieSize) => {
+      const copyMockData = createMockData();
+      copyMockData.referrerSource = 'https://stape.dev';
+      copyMockData.limitCookieSize = true;
+      copyMockData.maxCookieSize = maxCookieSize;
+
+      mock('getCookieValues', (name) => (name === 'channel_flow' ? [channels.join(',')] : []));
+
+      runCode(copyMockData);
+    });
+
+    assertApi('setCookie').wasCalledWith('channel_flow', expected.join(','), cookieOptions, false);
+    assertApi('setCookie').wasNotCalledWith('channel_flow', channels.join(',') + ',stape.dev/referral', cookieOptions, false);
+
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Cookie Size] Cookies that still exceed the limit are not set'
+  code: |-
+    let longSource = '';
+    for (let i = 0; i < 100; i++) longSource = longSource + 'x';
+
+    mockData.urlSource = 'https://demo.stape.io/?utm_source=' + longSource + '&utm_medium=cpc';
+    mockData.storeLastUTM = true;
+    mockData.limitCookieSize = true;
+    mockData.maxCookieSize = '100';
+
+    const cookies = {};
+    mock('getCookieValues', (name) => (name === 'channel_flow' ? ['google/organic'] : []));
+    mock('setCookie', (name, value) => {
+      cookies[name] = value;
+    });
+
+    runCode(mockData);
+
+    assertThat(cookies).isEqualTo({
+      channel_flow_first: 'google/organic',
+      utm_medium: 'cpc',
+      utm_campaign: '',
+      utm_content: '',
+      utm_term: ''
+    });
+
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
 setup: |-
   const createMockData = () => ({
     urlSource: 'https://demo.stape.io/',
@@ -1628,6 +1888,13 @@ setup: |-
 
 
 ___NOTES___
+
+2026-12-02 - Change Notes:
+  - Add "Limit cookie size" option (on by default for new tags, off for existing ones) with a configurable maximum of up to 4096 bytes, so the channel_flow cookie no longer grows past the browser limit or makes servers like nginx reject requests with "400 Bad Request - Request Header Or Cookie Too Large"
+  - When channel_flow would exceed the limit, the oldest channels after the first one are removed to make room for the newest, so channel_flow_first never changes; size is measured on the stored (encoded or unencoded) value, and any cookie that still exceeds the limit is not set
+  - Add Cookie Domain, Cookie SameSite and Cookie HTTP Only Flag options; when left unset they keep the previous values (auto, Lax and false), so existing tags are unaffected
+  - Move Cookie lifetime and "Do not encode cookie values" into a new Cookie Settings group
+  - Add unit tests for the cookie settings and the cookie size limit
 
 2026-10-15 - Change Notes:
   - Fix tag crashing with "URI malformed" when an existing cookie (e.g. stored unencoded by a previous version) contains an invalid percent sequence: cookies are now read raw (getCookieValues with noDecode) and decoded with decodeUriComponent, falling back to the raw value so the cookie is rewritten encoded and the visitor's journey is preserved
