@@ -2,12 +2,16 @@
 const getAllEventData = require('getAllEventData');
 const getCookieValues = require('getCookieValues');
 const decodeUriComponent = require('decodeUriComponent');
+const encodeUriComponent = require('encodeUriComponent');
 const setCookie = require('setCookie');
 const parseUrl = require('parseUrl');
 const makeString = require('makeString');
+const makeInteger = require('makeInteger');
 
 /*==============================================================================
 ==============================================================================*/
+
+const BROWSER_COOKIE_SIZE_LIMIT = 4096;
 
 const eventData = getAllEventData();
 
@@ -23,36 +27,27 @@ if (!parsedUrl) {
   return data.gtmOnFailure();
 }
 
-let channelFlow = getChannelFlow();
+const noEncodeCookie = !!data.noEncodeCookie;
+const maxCookieSize = getMaxCookieSize();
+
+const channelFlow = trimChannelFlow(getChannelFlow());
 
 if (!channelFlow) {
   return data.gtmOnFailure();
 }
 
 const cookieOptions = {
-  domain: 'auto',
+  domain: data.cookieDomain || 'auto',
   path: '/',
-  samesite: 'Lax',
+  samesite: data.cookieSameSite || 'Lax',
   secure: true,
-  httpOnly: false
+  httpOnly: isUIFieldTrue(data.cookieHttpOnly)
 };
 if (data.cookieTime > 0) cookieOptions['max-age'] = data.cookieTime;
 
-const noEncodeCookie = !!data.noEncodeCookie;
-
-setCookie('channel_flow', channelFlow, cookieOptions, noEncodeCookie);
-setCookie(
-  'channel_flow_first',
-  getFirstChannelFromChannelFlow(channelFlow),
-  cookieOptions,
-  noEncodeCookie
-);
-setCookie(
-  'channel_flow_last',
-  getLastChannelFromChannelFlow(channelFlow),
-  cookieOptions,
-  noEncodeCookie
-);
+writeCookie('channel_flow', channelFlow);
+writeCookie('channel_flow_first', getFirstChannelFromChannelFlow(channelFlow));
+writeCookie('channel_flow_last', getLastChannelFromChannelFlow(channelFlow));
 
 if (data.storeFirstUTM) storeFirstUTM();
 if (data.storeLastUTM) storeLastUTM();
@@ -144,15 +139,53 @@ function getCurrentChannel() {
 }
 
 function getLastChannelFromChannelFlow(channelFlow) {
-  let channels = channelFlow.split(',');
+  const channels = channelFlow.split(',');
 
   return channels[channels.length - 1];
 }
 
 function getFirstChannelFromChannelFlow(channelFlow) {
-  let channels = channelFlow.split(',');
+  const channels = channelFlow.split(',');
 
   return channels[0];
+}
+
+function getMaxCookieSize() {
+  if (!data.limitCookieSize) return 0;
+
+  const size = makeInteger(data.maxCookieSize);
+  return size > 0 && size < BROWSER_COOKIE_SIZE_LIMIT ? size : BROWSER_COOKIE_SIZE_LIMIT;
+}
+
+function getCookieValueSize(value) {
+  const encodedValue = encodeUriComponent(value) || value;
+  if (!noEncodeCookie) return encodedValue.length;
+  // Each %XX escape stands for one byte of the raw UTF-8 value.
+  return encodedValue.length - 2 * (encodedValue.split('%').length - 1);
+}
+
+function getCookieSize(name, value) {
+  return name.length + 1 + getCookieValueSize(value);
+}
+
+function trimChannelFlow(channelFlow) {
+  if (!maxCookieSize || !channelFlow) return channelFlow;
+
+  const channels = channelFlow.split(',');
+  const separatorSize = getCookieValueSize(',');
+  let cookieSize = getCookieSize('channel_flow', channelFlow);
+
+  // The first channel is kept because channel_flow_first is derived from it.
+  while (cookieSize > maxCookieSize && channels.length > 2) {
+    cookieSize = cookieSize - getCookieValueSize(channels.splice(1, 1)[0]) - separatorSize;
+  }
+
+  return channels.join(',');
+}
+
+function writeCookie(name, value) {
+  if (maxCookieSize && getCookieSize(name, value) > maxCookieSize) return;
+  setCookie(name, value, cookieOptions, noEncodeCookie);
 }
 
 function storeFirstUTM() {
@@ -168,35 +201,25 @@ function storeFirstUTM() {
       parsedUrl.searchParams.utm_content ||
       parsedUrl.searchParams.utm_term)
   ) {
-    setCookie(
+    writeCookie(
       'utm_source_first',
-      parsedUrl.searchParams.utm_source ? makeString(parsedUrl.searchParams.utm_source) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_source ? makeString(parsedUrl.searchParams.utm_source) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_medium_first',
-      parsedUrl.searchParams.utm_medium ? makeString(parsedUrl.searchParams.utm_medium) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_medium ? makeString(parsedUrl.searchParams.utm_medium) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_campaign_first',
-      parsedUrl.searchParams.utm_campaign ? makeString(parsedUrl.searchParams.utm_campaign) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_campaign ? makeString(parsedUrl.searchParams.utm_campaign) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_content_first',
-      parsedUrl.searchParams.utm_content ? makeString(parsedUrl.searchParams.utm_content) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_content ? makeString(parsedUrl.searchParams.utm_content) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_term_first',
-      parsedUrl.searchParams.utm_term ? makeString(parsedUrl.searchParams.utm_term) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_term ? makeString(parsedUrl.searchParams.utm_term) : ''
     );
   }
 }
@@ -209,37 +232,31 @@ function storeLastUTM() {
     parsedUrl.searchParams.utm_content ||
     parsedUrl.searchParams.utm_term
   ) {
-    setCookie(
+    writeCookie(
       'utm_source',
-      parsedUrl.searchParams.utm_source ? makeString(parsedUrl.searchParams.utm_source) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_source ? makeString(parsedUrl.searchParams.utm_source) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_medium',
-      parsedUrl.searchParams.utm_medium ? makeString(parsedUrl.searchParams.utm_medium) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_medium ? makeString(parsedUrl.searchParams.utm_medium) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_campaign',
-      parsedUrl.searchParams.utm_campaign ? makeString(parsedUrl.searchParams.utm_campaign) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_campaign ? makeString(parsedUrl.searchParams.utm_campaign) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_content',
-      parsedUrl.searchParams.utm_content ? makeString(parsedUrl.searchParams.utm_content) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_content ? makeString(parsedUrl.searchParams.utm_content) : ''
     );
-    setCookie(
+    writeCookie(
       'utm_term',
-      parsedUrl.searchParams.utm_term ? makeString(parsedUrl.searchParams.utm_term) : '',
-      cookieOptions,
-      noEncodeCookie
+      parsedUrl.searchParams.utm_term ? makeString(parsedUrl.searchParams.utm_term) : ''
     );
   }
+}
+
+function isUIFieldTrue(field) {
+  return [true, 'true'].indexOf(field) !== -1;
 }
 
 function isConsentGivenOrNotRequired(data, eventData) {
