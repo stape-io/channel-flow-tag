@@ -1,6 +1,8 @@
 homepage: 'https://stape.io/'
 documentation: 'https://github.com/stape-io/channel-flow-tag'
 versions:
+  - sha: 5f6ab29998a50bee0a3edf1e3cbb7adc8035439c
+    changeNotes: Add first and last touch details, latest click ID cookies, paid click ID detection, direct first touch and own domains. Auto cookie domain now uses the page's registrable domain.
   - sha: d84875c5cc0e5120205b587f5b9394d524971ecb
     changeNotes: Add option to limit cookie size (trims oldest channels, keeps the first). Add cookie domain, SameSite and HttpOnly options.
   - sha: f89f080802e23ecb39930929a26f2580367a4d3d
