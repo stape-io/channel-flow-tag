@@ -90,6 +90,14 @@ ___TEMPLATE_PARAMETERS___
         "alwaysInSummary": true
       },
       {
+        "type": "CHECKBOX",
+        "name": "detectPaidClickIds",
+        "checkboxText": "Use click IDs to detect paid traffic",
+        "simpleValueType": true,
+        "defaultValue": true,
+        "help": "When a visit has no utm_source or utm_medium but carries a click ID that platforms only add to ad clicks, the journey records it as that platform\u0027s paid traffic instead of by its referrer: gclid, gbraid and wbraid as google/cpc, dclid as google/display, msclkid as bing/cpc, ttclid as tiktok/cpc, li_fat_id as linkedin/cpc, twclid as twitter/cpc, ScCid as snapchat/cpc, rdt_cid as reddit/cpc. fbclid and epik never count, because they also appear on organic links.\u003cbr\u003e\u003cbr\u003eTags created before this option keep their previous journey until they are opened and saved."
+      },
+      {
         "type": "TEXT",
         "name": "excludeReferrerExpression",
         "displayName": "Referrer Exclude Expression",
@@ -104,6 +112,21 @@ ___TEMPLATE_PARAMETERS___
         "help": "Any referrer hostname matching this expression will be skipped and not added to the user journey. Use .* to skip any referrer entries."
       },
       {
+        "type": "SIMPLE_TABLE",
+        "name": "ownDomains",
+        "displayName": "Own Domains",
+        "simpleTableColumns": [
+          {
+            "defaultValue": "",
+            "displayName": "Domain",
+            "name": "domain",
+            "type": "TEXT"
+          }
+        ],
+        "newRowButtonText": "Add domain",
+        "help": "Domains treated as your own site. A referrer on one of these domains or any of their subdomains (e.g. \u003ci\u003eexample.com\u003c/i\u003e also covers \u003ci\u003ewww.example.com\u003c/i\u003e and \u003ci\u003eapp.example.com\u003c/i\u003e) counts as an internal visit, not a referral. Leave empty to treat only the current page hostname as internal."
+      },
+      {
         "type": "CHECKBOX",
         "name": "storeFirstUTM",
         "checkboxText": "Store first occurred UTM parameters",
@@ -116,6 +139,154 @@ ___TEMPLATE_PARAMETERS___
         "checkboxText": "Store last occurred UTM parameters",
         "simpleValueType": true,
         "help": "Stores values of all parameters inside the cookies if any occur inside the URL: \n\u003cbr\u003e\n\u003cul\u003e\n\u003cli\u003eutm_source\u003c/li\u003e\n\u003cli\u003eutm_medium\u003c/li\u003e\n\u003cli\u003eutm_campaign\u003c/li\u003e\n\u003cli\u003eutm_content\u003c/li\u003e\n\u003cli\u003eutm_term\u003c/li\u003e\n\u003c/ul\u003e\nCookies used:\n\u003cbr\u003e\n\u003cul\u003e\n\u003cli\u003eutm_source\u003c/li\u003e\n\u003cli\u003eutm_medium\u003c/li\u003e\n\u003cli\u003eutm_campaign\u003c/li\u003e\n\u003cli\u003eutm_content\u003c/li\u003e\n\u003cli\u003eutm_term\u003c/li\u003e\n\u003c/ul\u003e"
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "storeTouchDetails",
+        "checkboxText": "Store first and last touch details",
+        "simpleValueType": true,
+        "defaultValue": false,
+        "help": "Stores the first and the last marketing touch (UTM parameters, click IDs, landing page, referrer and time) in \u003ci\u003ecf_first_*\u003c/i\u003e and \u003ci\u003ecf_last_*\u003c/i\u003e cookies, plus the latest value of each click ID in a \u003ci\u003ecf_\u0026lt;click ID\u0026gt;\u003c/i\u003e cookie (e.g. \u003ci\u003ecf_gclid\u003c/i\u003e).\u003cbr\u003e\u003cbr\u003eA marketing touch is a visit with UTM parameters, a click ID or an external referrer. The first touch is written once; the last touch is replaced on each new touch. The existing Channel Flow cookies are not changed by this option.\u003cbr\u003e\u003cbr\u003eWhen enabled on an existing tag, the first touch starts from the next marketing touch: it can differ from \u003ci\u003echannel_flow_first\u003c/i\u003e for visitors who arrived before.\u003cbr\u003e\u003cbr\u003e\u003cb\u003eFire this tag on page views only\u003c/b\u003e (e.g. a trigger with \u003ci\u003eEvent Name\u003c/i\u003e equals \u003ci\u003epage_view\u003c/i\u003e). Each run re-sends the stored touch cookies to keep them alive, about 10 to 25 \u003ci\u003eSet-Cookie\u003c/i\u003e headers, so firing it on every event (scroll, user_engagement...) multiplies them."
+      },
+      {
+        "type": "SIMPLE_TABLE",
+        "name": "clickIds",
+        "displayName": "Click IDs",
+        "simpleTableColumns": [
+          {
+            "defaultValue": "",
+            "displayName": "URL parameter",
+            "name": "param",
+            "type": "TEXT",
+            "isUnique": true,
+            "valueValidators": [
+              {
+                "type": "NON_EMPTY"
+              }
+            ]
+          },
+          {
+            "defaultValue": "90",
+            "displayName": "Lifetime (days)",
+            "name": "lifetimeDays",
+            "type": "TEXT",
+            "valueValidators": [
+              {
+                "type": "POSITIVE_NUMBER"
+              }
+            ]
+          }
+        ],
+        "defaultValue": [
+          {
+            "param": "gclid",
+            "lifetimeDays": "90"
+          },
+          {
+            "param": "gbraid",
+            "lifetimeDays": "90"
+          },
+          {
+            "param": "wbraid",
+            "lifetimeDays": "90"
+          },
+          {
+            "param": "dclid",
+            "lifetimeDays": "90"
+          },
+          {
+            "param": "fbclid",
+            "lifetimeDays": "90"
+          },
+          {
+            "param": "ttclid",
+            "lifetimeDays": "28"
+          },
+          {
+            "param": "msclkid",
+            "lifetimeDays": "90"
+          },
+          {
+            "param": "li_fat_id",
+            "lifetimeDays": "365"
+          },
+          {
+            "param": "twclid",
+            "lifetimeDays": "395"
+          },
+          {
+            "param": "ScCid",
+            "lifetimeDays": "28"
+          },
+          {
+            "param": "epik",
+            "lifetimeDays": "60"
+          },
+          {
+            "param": "rdt_cid",
+            "lifetimeDays": "395"
+          }
+        ],
+        "newRowButtonText": "Add click ID",
+        "help": "URL parameters stored as click IDs. The order matters: when a visit has click IDs but no \u003ci\u003eutm_source\u003c/i\u003e/\u003ci\u003eutm_medium\u003c/i\u003e, the first known click ID in the list sets the source and medium (e.g. \u003ci\u003egclid\u003c/i\u003e → google / cpc). \u003ci\u003efbclid\u003c/i\u003e and \u003ci\u003eepik\u003c/i\u003e never do, because they also appear on organic links.\u003cbr\u003e\u003cbr\u003eThe lifetime is how long the \u003ci\u003ecf_\u0026lt;click ID\u0026gt;\u003c/i\u003e cookie lives after the click. It is not extended on later visits, so an existing cookie means the click is still inside that platform\u0027s longest conversion window. Defaults follow each platform\u0027s longest window.",
+        "enablingConditions": [
+          {
+            "paramName": "storeTouchDetails",
+            "paramValue": true,
+            "type": "EQUALS"
+          }
+        ]
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "firstTouchIncludesDirect",
+        "checkboxText": "First touch includes direct visits",
+        "simpleValueType": true,
+        "defaultValue": false,
+        "help": "Off: the first touch is the first visit with UTM parameters, a click ID or an external referrer, which is what a CRM original-source field usually expects.\u003cbr\u003eOn: the first touch is the very first visit, stored as (direct) / (none) with its landing page when it had no marketing signal, like channel_flow_first. The last touch never includes direct visits.",
+        "enablingConditions": [
+          {
+            "paramName": "storeTouchDetails",
+            "paramValue": true,
+            "type": "EQUALS"
+          }
+        ]
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "keepLandingPageQuery",
+        "checkboxText": "Keep landing page query string",
+        "simpleValueType": true,
+        "defaultValue": false,
+        "help": "By default the query string is removed from the stored landing page, so values such as emails in URLs are not kept in cookies. UTM parameters and click IDs are stored in their own cookies either way.",
+        "enablingConditions": [
+          {
+            "paramName": "storeTouchDetails",
+            "paramValue": true,
+            "type": "EQUALS"
+          }
+        ]
+      },
+      {
+        "type": "TEXT",
+        "name": "repeatTouchWindow",
+        "displayName": "Repeat touch window",
+        "simpleValueType": true,
+        "defaultValue": "30",
+        "valueUnit": "minutes",
+        "valueValidators": [
+          {
+            "type": "NON_NEGATIVE_NUMBER"
+          }
+        ],
+        "help": "A visit with the same source, medium, campaign and click IDs as the stored last touch only starts a new last touch after this many minutes. This stops page reloads and later events on the landing page from moving the touch time.",
+        "enablingConditions": [
+          {
+            "paramName": "storeTouchDetails",
+            "paramValue": true,
+            "type": "EQUALS"
+          }
+        ]
       }
     ]
   },
@@ -149,7 +320,7 @@ ___TEMPLATE_PARAMETERS___
         "displayName": "Cookie Domain",
         "simpleValueType": true,
         "valueHint": "example.com",
-        "help": "Use this option to override the cookie domain. \n\u003cbr\u003e \nEnter your website\u0027s top-level domain as a fixed value (e.g., example.com). \n\u003cbr\u003e\n If left empty or using the \"auto\" value, the domain will be automatically determined by the server container using the following priority: \u003cul\u003e \n\u003cli\u003eDomain of the \u003ci\u003eForwarded\u003c/i\u003e header (if present).\u003c/li\u003e\n\u003cli\u003eDomain of the \u003ci\u003eX-Forwarded-Host\u003c/i\u003e header (if present).\u003c/li\u003e\n\u003cli\u003eDomain of the \u003ci\u003eHost\u003c/i\u003e header.\u003c/li\u003e\n\u003c/ul\u003e",
+        "help": "Use this option to override the cookie domain.\u003cbr\u003eEnter your website\u0027s top-level domain as a fixed value (e.g., example.com).\u003cbr\u003eIf left empty or set to \"auto\", the tag uses the registrable domain of \u003ci\u003epage_location\u003c/i\u003e (or of the request\u0027s \u003ci\u003eReferer\u003c/i\u003e header when there is no page_location), e.g. example.com for www.example.com.\u003cbr\u003eThe server container must run on a subdomain of that domain (e.g. sgtm.example.com): otherwise browsers reject the cookies.",
         "defaultValue": "auto"
       },
       {
@@ -306,20 +477,57 @@ ___TEMPLATE_PARAMETERS___
 
 ___SANDBOXED_JS_FOR_SERVER___
 
-const getEventData = require('getEventData');
-const getAllEventData = require('getAllEventData');
-const getCookieValues = require('getCookieValues');
+const computeEffectiveTldPlusOne = require('computeEffectiveTldPlusOne');
 const decodeUriComponent = require('decodeUriComponent');
 const encodeUriComponent = require('encodeUriComponent');
-const setCookie = require('setCookie');
-const parseUrl = require('parseUrl');
-const makeString = require('makeString');
+const getAllEventData = require('getAllEventData');
+const getCookieValues = require('getCookieValues');
+const getEventData = require('getEventData');
+const getRequestHeader = require('getRequestHeader');
+const getTimestampMillis = require('getTimestampMillis');
+const getType = require('getType');
 const makeInteger = require('makeInteger');
+const makeString = require('makeString');
+const Object = require('Object');
+const parseUrl = require('parseUrl');
+const setCookie = require('setCookie');
 
 /*==============================================================================
 ==============================================================================*/
 
 const BROWSER_COOKIE_SIZE_LIMIT = 4096;
+const DEFAULT_CLICK_ID_LIFETIME_DAYS = 90;
+const DEFAULT_CLICK_IDS = [
+  { param: 'gclid', lifetimeDays: 90 },
+  { param: 'gbraid', lifetimeDays: 90 },
+  { param: 'wbraid', lifetimeDays: 90 },
+  { param: 'dclid', lifetimeDays: 90 },
+  { param: 'fbclid', lifetimeDays: 90 },
+  { param: 'ttclid', lifetimeDays: 28 },
+  { param: 'msclkid', lifetimeDays: 90 },
+  { param: 'li_fat_id', lifetimeDays: 365 },
+  { param: 'twclid', lifetimeDays: 395 },
+  { param: 'ScCid', lifetimeDays: 28 },
+  { param: 'epik', lifetimeDays: 60 },
+  { param: 'rdt_cid', lifetimeDays: 395 }
+];
+// Only click IDs that platforms add to paid ad clicks alone (checked 2026-12-14). fbclid is
+// also added to organic Facebook links and epik has been reported on organic Pinterest pins,
+// so neither sets a source and medium.
+const CLICK_ID_INFERENCE = {
+  gclid: { source: 'google', medium: 'cpc' },
+  gbraid: { source: 'google', medium: 'cpc' },
+  wbraid: { source: 'google', medium: 'cpc' },
+  dclid: { source: 'google', medium: 'display' },
+  msclkid: { source: 'bing', medium: 'cpc' },
+  ttclid: { source: 'tiktok', medium: 'cpc' },
+  li_fat_id: { source: 'linkedin', medium: 'cpc' },
+  twclid: { source: 'twitter', medium: 'cpc' },
+  ScCid: { source: 'snapchat', medium: 'cpc' },
+  rdt_cid: { source: 'reddit', medium: 'cpc' }
+};
+const TOUCH_FIELDS = ['source', 'medium', 'campaign', 'term', 'content', 'id', 'landing_page', 'referrer'];
+const UTM_TOUCH_FIELDS = ['source', 'medium', 'campaign', 'term', 'content', 'id'];
 
 const eventData = getAllEventData();
 
@@ -338,6 +546,8 @@ if (!parsedUrl) {
 const noEncodeCookie = !!data.noEncodeCookie;
 const maxCookieSize = getMaxCookieSize();
 
+// A visitor without a journey cookie is on their very first tracked hit.
+const isFirstVisit = !getCookieValue('channel_flow');
 const channelFlow = trimChannelFlow(getChannelFlow());
 
 if (!channelFlow) {
@@ -345,7 +555,7 @@ if (!channelFlow) {
 }
 
 const cookieOptions = {
-  domain: data.cookieDomain || 'auto',
+  domain: getCookieDomain(),
   path: '/',
   samesite: data.cookieSameSite || 'Lax',
   secure: true,
@@ -359,6 +569,7 @@ writeCookie('channel_flow_last', getLastChannelFromChannelFlow(channelFlow));
 
 if (data.storeFirstUTM) storeFirstUTM();
 if (data.storeLastUTM) storeLastUTM();
+if (data.storeTouchDetails) storeTouchDetails();
 
 return data.gtmOnSuccess();
 
@@ -402,11 +613,14 @@ function getCurrentChannel() {
     return (utmSource ? utmSource : 'direct') + '/' + (utmMedium ? utmMedium : 'none');
   }
 
-  const parsedReferrer = parseUrl(
-    data.referrerSource === 'page_referrer_default'
-      ? getEventData('page_referrer')
-      : data.referrerSource
-  );
+  // Unset (tags saved before this option existed) means off, so their journey doesn't change.
+  if (data.detectPaidClickIds === true) {
+    // Built-in list: the Click IDs table only decides what is stored, not what counts as paid.
+    const paid = getPaidClickIdChannel(parsedUrl, DEFAULT_CLICK_IDS);
+    if (paid) return paid.source + '/' + paid.medium;
+  }
+
+  const parsedReferrer = parseUrl(getPageReferrer());
 
   if (!parsedReferrer) {
     return 'direct/none';
@@ -422,7 +636,7 @@ function getCurrentChannel() {
     return '';
   }
 
-  if (referrerHostname === parsedUrl.hostname) {
+  if (isOwnHostname(referrerHostname, parsedUrl.hostname)) {
     return 'direct/none';
   }
 
@@ -491,9 +705,9 @@ function trimChannelFlow(channelFlow) {
   return channels.join(',');
 }
 
-function writeCookie(name, value) {
+function writeCookie(name, value, options) {
   if (maxCookieSize && getCookieSize(name, value) > maxCookieSize) return;
-  setCookie(name, value, cookieOptions, noEncodeCookie);
+  setCookie(name, value, options || cookieOptions, noEncodeCookie);
 }
 
 function storeFirstUTM() {
@@ -563,6 +777,241 @@ function storeLastUTM() {
   }
 }
 
+function getCookieDomain() {
+  if (data.cookieDomain && data.cookieDomain !== 'auto') return data.cookieDomain;
+  return (
+    computeEffectiveTldPlusOne(getEventData('page_location') || getRequestHeader('referer')) ||
+    'auto'
+  );
+}
+
+function isOwnHostname(hostname, pageHostname) {
+  if (!hostname) return false;
+  if (hostname === pageHostname) return true;
+  const host = hostname.toLowerCase();
+  return (data.ownDomains || []).some((row) => {
+    const domain = makeString(row.domain || '').trim().toLowerCase();
+    if (!domain) return false;
+    return host === domain || host.slice(-(domain.length + 1)) === '.' + domain;
+  });
+}
+
+/*==============================================================================
+Touch details
+==============================================================================*/
+
+function storeTouchDetails() {
+  const clickIdConfig = getClickIdConfig();
+  const fieldNames = getTouchFieldNames(clickIdConfig);
+  const touch = getCurrentTouch(parsedUrl, parseUrl(getPageReferrer()), clickIdConfig);
+  const now = getTimestampMillis();
+  const storedFirst = readTouch('cf_first_', fieldNames);
+  const storedLast = readTouch('cf_last_', fieldNames);
+
+  // Fields that can't be stored are dropped first, so the fingerprint, the write and the
+  // stale-field cleanup all see the same touch.
+  const firstTouch = touch ? fitTouch('cf_first_', touch) : null;
+  const lastTouch = touch ? fitTouch('cf_last_', touch) : null;
+
+  if (!storedFirst.ts && firstTouch) writeTouch('cf_first_', firstTouch, now, clickIdConfig);
+  else if (!storedFirst.ts && data.firstTouchIncludesDirect && isFirstVisit) {
+    writeTouch('cf_first_', fitTouch('cf_first_', getDirectTouch(parsedUrl)), now, clickIdConfig);
+  } else refreshTouch('cf_first_', storedFirst);
+
+  if (lastTouch && isNewLastTouch(lastTouch, storedLast, now, clickIdConfig)) {
+    writeTouch('cf_last_', lastTouch, now, clickIdConfig);
+    deleteStaleFields('cf_last_', storedLast, lastTouch);
+  } else {
+    refreshTouch('cf_last_', storedLast);
+  }
+
+  if (touch) writeLatestClickIds(touch, clickIdConfig);
+}
+
+function writeLatestClickIds(touch, clickIdConfig) {
+  clickIdConfig.forEach((clickId) => {
+    const value = touch.clickIds[clickId.param];
+    if (!value || value === getCookieValue('cf_' + clickId.param)) return;
+    writeCookie('cf_' + clickId.param, value, getCookieOptionsWithMaxAge(clickId.lifetimeDays * 86400));
+  });
+}
+
+function fitsCookie(name, value) {
+  return !maxCookieSize || getCookieSize(name, value) <= maxCookieSize;
+}
+
+function fitTouch(prefix, touch) {
+  const fitted = { clickIds: {} };
+  TOUCH_FIELDS.forEach((field) => {
+    fitted[field] = touch[field] && fitsCookie(prefix + field, touch[field]) ? touch[field] : '';
+  });
+  Object.keys(touch.clickIds).forEach((param) => {
+    if (fitsCookie(prefix + param, touch.clickIds[param])) fitted.clickIds[param] = touch.clickIds[param];
+  });
+  return fitted;
+}
+
+function getRepeatTouchWindowMinutes() {
+  const value = data.repeatTouchWindow;
+  if (value === undefined || value === null || value === '') return 30;
+  const minutes = makeInteger(value);
+  return minutes >= 0 ? minutes : 30;
+}
+
+function getTouchFingerprint(touch, clickIdConfig) {
+  const clickIds = touch.clickIds || {};
+  return [touch.source || '', touch.medium || '', touch.campaign || '']
+    .concat(clickIdConfig.map((clickId) => clickIds[clickId.param] || touch[clickId.param] || ''))
+    .join('|');
+}
+
+function isNewLastTouch(touch, storedLast, now, clickIdConfig) {
+  if (!storedLast.ts) return true;
+  if (getTouchFingerprint(touch, clickIdConfig) !== getTouchFingerprint(storedLast, clickIdConfig)) {
+    return true;
+  }
+  return now - makeInteger(storedLast.ts) > getRepeatTouchWindowMinutes() * 60000;
+}
+
+function getCookieOptionsWithMaxAge(maxAge) {
+  const options = {};
+  Object.keys(cookieOptions).forEach((key) => {
+    options[key] = cookieOptions[key];
+  });
+  options['max-age'] = maxAge;
+  return options;
+}
+
+function refreshTouch(prefix, stored) {
+  Object.keys(stored).forEach((field) => writeCookie(prefix + field, stored[field]));
+}
+
+function deleteStaleFields(prefix, stored, touch) {
+  const deleteOptions = getCookieOptionsWithMaxAge(0);
+  Object.keys(stored).forEach((field) => {
+    if (field === 'ts' || touch[field] || touch.clickIds[field]) return;
+    setCookie(prefix + field, '', deleteOptions, noEncodeCookie);
+  });
+}
+
+function getPageReferrer() {
+  return data.referrerSource === 'page_referrer_default'
+    ? getEventData('page_referrer')
+    : data.referrerSource;
+}
+
+function getClickIdConfig() {
+  const rows = getType(data.clickIds) === 'array' ? data.clickIds : DEFAULT_CLICK_IDS;
+  const config = [];
+  rows.forEach((row) => {
+    const param = row && row.param ? makeString(row.param).trim() : '';
+    if (!param) return;
+    const lifetimeDays = makeInteger(row.lifetimeDays);
+    config.push({
+      param: param,
+      lifetimeDays: lifetimeDays > 0 ? lifetimeDays : DEFAULT_CLICK_ID_LIFETIME_DAYS
+    });
+  });
+  return config;
+}
+
+function getTouchFieldNames(clickIdConfig) {
+  return TOUCH_FIELDS.concat(['ts'], clickIdConfig.map((clickId) => clickId.param));
+}
+
+function getPaidClickIdChannel(url, clickIdConfig) {
+  for (let i = 0; i < clickIdConfig.length; i++) {
+    const param = clickIdConfig[i].param;
+    if (CLICK_ID_INFERENCE[param] && getSearchParam(url, param)) return CLICK_ID_INFERENCE[param];
+  }
+  return null;
+}
+
+function getSearchParam(url, name) {
+  const value = url.searchParams[name];
+  if (getType(value) === 'array') return value[0] ? makeString(value[0]) : '';
+  return value ? makeString(value) : '';
+}
+
+function getReferrerTouch(url, referrer) {
+  if (!referrer || !referrer.hostname) return null;
+  const hostname = referrer.hostname;
+  if (data.ignoreReferrerExpression && hostname.match(data.ignoreReferrerExpression)) return null;
+  if (isOwnHostname(hostname, url.hostname)) return null;
+  if (data.searchEngineExpression && hostname.match(data.searchEngineExpression)) {
+    return { source: hostname.replace('www.', '').split('.')[0], medium: 'organic' };
+  }
+  if (data.excludeReferrerExpression && hostname.match(data.excludeReferrerExpression)) return null;
+  return { source: hostname, medium: 'referral' };
+}
+
+function getCurrentTouch(url, referrer, clickIdConfig) {
+  const touch = { clickIds: {} };
+  let hasSignal = false;
+
+  UTM_TOUCH_FIELDS.forEach((field) => {
+    touch[field] = getSearchParam(url, 'utm_' + field);
+    if (touch[field]) hasSignal = true;
+  });
+
+  let inferred;
+  clickIdConfig.forEach((clickId) => {
+    const value = getSearchParam(url, clickId.param);
+    if (!value) return;
+    touch.clickIds[clickId.param] = value;
+    hasSignal = true;
+    if (!inferred) inferred = CLICK_ID_INFERENCE[clickId.param];
+  });
+
+  const referrerTouch = getReferrerTouch(url, referrer);
+  if (!hasSignal && !referrerTouch) return null;
+
+  if (!touch.source && !touch.medium) {
+    const fallback = inferred || referrerTouch;
+    if (fallback) {
+      touch.source = fallback.source;
+      touch.medium = fallback.medium;
+    }
+  }
+
+  touch.landing_page = data.keepLandingPageQuery ? url.href.split('#')[0] : stripQuery(url.href);
+  touch.referrer = referrerTouch ? stripQuery(referrer.href) : '';
+  return touch;
+}
+
+function getDirectTouch(url) {
+  const touch = { clickIds: {}, source: '(direct)', medium: '(none)', referrer: '' };
+  ['campaign', 'term', 'content', 'id'].forEach((field) => {
+    touch[field] = '';
+  });
+  touch.landing_page = data.keepLandingPageQuery ? url.href.split('#')[0] : stripQuery(url.href);
+  return touch;
+}
+
+function stripQuery(url) {
+  return url.split('#')[0].split('?')[0];
+}
+
+function readTouch(prefix, fieldNames) {
+  const stored = {};
+  fieldNames.forEach((field) => {
+    const value = getCookieValue(prefix + field);
+    if (value) stored[field] = value;
+  });
+  return stored;
+}
+
+function writeTouch(prefix, touch, timestamp, clickIdConfig) {
+  TOUCH_FIELDS.forEach((field) => {
+    if (touch[field]) writeCookie(prefix + field, touch[field]);
+  });
+  clickIdConfig.forEach((clickId) => {
+    const value = touch.clickIds[clickId.param];
+    if (value) writeCookie(prefix + clickId.param, value);
+  });
+  writeCookie(prefix + 'ts', makeString(timestamp));
+}
+
 function isUIFieldTrue(field) {
   return [true, 'true'].indexOf(field) !== -1;
 }
@@ -594,67 +1043,7 @@ ___SERVER_PERMISSIONS___
           "key": "cookieAccess",
           "value": {
             "type": 1,
-            "string": "specific"
-          }
-        },
-        {
-          "key": "cookieNames",
-          "value": {
-            "type": 2,
-            "listItem": [
-              {
-                "type": 1,
-                "string": "channel_flow_first"
-              },
-              {
-                "type": 1,
-                "string": "channel_flow"
-              },
-              {
-                "type": 1,
-                "string": "channel_flow_last"
-              },
-              {
-                "type": 1,
-                "string": "utm_source_first"
-              },
-              {
-                "type": 1,
-                "string": "utm_medium_first"
-              },
-              {
-                "type": 1,
-                "string": "utm_campaign_first"
-              },
-              {
-                "type": 1,
-                "string": "utm_content_first"
-              },
-              {
-                "type": 1,
-                "string": "utm_term_first"
-              },
-              {
-                "type": 1,
-                "string": "utm_source"
-              },
-              {
-                "type": 1,
-                "string": "utm_medium"
-              },
-              {
-                "type": 1,
-                "string": "utm_campaign"
-              },
-              {
-                "type": 1,
-                "string": "utm_content"
-              },
-              {
-                "type": 1,
-                "string": "utm_term"
-              }
-            ]
+            "string": "any"
           }
         }
       ]
@@ -703,571 +1092,7 @@ ___SERVER_PERMISSIONS___
                 "mapValue": [
                   {
                     "type": 1,
-                    "string": "channel_flow"
-                  },
-                  {
-                    "type": 1,
                     "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "channel_flow_first"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "channel_flow_last"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "utm_source_first"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "utm_medium_first"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "utm_campaign_first"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "utm_content_first"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "utm_term_first"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "utm_source"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "utm_medium"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "utm_campaign"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "utm_content"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "*"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  },
-                  {
-                    "type": 1,
-                    "string": "any"
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "name"
-                  },
-                  {
-                    "type": 1,
-                    "string": "domain"
-                  },
-                  {
-                    "type": 1,
-                    "string": "path"
-                  },
-                  {
-                    "type": 1,
-                    "string": "secure"
-                  },
-                  {
-                    "type": 1,
-                    "string": "session"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
-                    "string": "utm_term"
                   },
                   {
                     "type": 1,
@@ -1306,6 +1131,71 @@ ___SERVER_PERMISSIONS___
       "param": [
         {
           "key": "eventDataAccess",
+          "value": {
+            "type": 1,
+            "string": "any"
+          }
+        }
+      ]
+    },
+    "clientAnnotations": {
+      "isEditedByUser": true
+    },
+    "isRequired": true
+  },
+  {
+    "instance": {
+      "key": {
+        "publicId": "read_request",
+        "versionId": "1"
+      },
+      "param": [
+        {
+          "key": "headerWhitelist",
+          "value": {
+            "type": 2,
+            "listItem": [
+              {
+                "type": 3,
+                "mapKey": [
+                  {
+                    "type": 1,
+                    "string": "headerName"
+                  }
+                ],
+                "mapValue": [
+                  {
+                    "type": 1,
+                    "string": "referer"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "key": "headersAllowed",
+          "value": {
+            "type": 8,
+            "boolean": true
+          }
+        },
+        {
+          "key": "requestAccess",
+          "value": {
+            "type": 1,
+            "string": "specific"
+          }
+        },
+        {
+          "key": "headerAccess",
+          "value": {
+            "type": 1,
+            "string": "specific"
+          }
+        },
+        {
+          "key": "queryParameterAccess",
           "value": {
             "type": 1,
             "string": "any"
@@ -1505,7 +1395,9 @@ scenarios:
 
     assertApi('getEventData').wasCalledWith('page_location');
     assertApi('getEventData').wasCalledWith('page_referrer');
-    assertApi('setCookie').wasCalledWith('channel_flow', 'stape.dev/referral', cookieOptions, false);
+    const pageDomainCookieOptions = createMockCookieOptions();
+    pageDomainCookieOptions.domain = 'stape.io';
+    assertApi('setCookie').wasCalledWith('channel_flow', 'stape.dev/referral', pageDomainCookieOptions, false);
 
     assertApi('gtmOnSuccess').wasCalled();
     assertApi('gtmOnFailure').wasNotCalled();
@@ -1682,6 +1574,8 @@ scenarios:
       const copyMockData = createMockData();
       copyMockData.consent = 'required';
       copyMockData.consentStatusParameters = scenario.parameters.map((p) => ({ parameter: p }));
+      copyMockData.storeTouchDetails = true;
+      copyMockData.urlSource = 'https://site.com/?gclid=G1&utm_source=google';
 
       mock('getAllEventData', () => scenario.eventData);
 
@@ -1863,7 +1757,463 @@ scenarios:
 
     assertApi('gtmOnSuccess').wasCalled();
     assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Cookie Domain] Auto resolves to the page domain, then the referer header, then auto'
+  code: |-
+    [
+      { pageLocation: 'https://shop.example.co.uk/p', referer: undefined, expected: 'example.co.uk' },
+      { pageLocation: undefined, referer: 'https://www.site.com/', expected: 'site.com' },
+      { pageLocation: undefined, referer: undefined, expected: 'auto' }
+    ].forEach((scenario) => {
+      const copyMockData = createMockData();
+      const domains = [];
+      mock('getEventData', (key) => (key === 'page_location' ? scenario.pageLocation : undefined));
+      mock('getRequestHeader', (header) => (header === 'referer' ? scenario.referer : undefined));
+      mock('setCookie', (name, value, options) => domains.push(options.domain));
+
+      runCode(copyMockData);
+
+      assertThat(domains).isNotEmpty();
+      domains.forEach((domain) => assertThat(domain).isEqualTo(scenario.expected));
+    });
+
+    const fixedDomainMockData = createMockData();
+    fixedDomainMockData.cookieDomain = 'example.org';
+    const fixedDomains = [];
+    mock('getEventData', (key) => (key === 'page_location' ? 'https://www.example.com/' : undefined));
+    mock('setCookie', (name, value, options) => fixedDomains.push(options.domain));
+
+    runCode(fixedDomainMockData);
+
+    fixedDomains.forEach((domain) => assertThat(domain).isEqualTo('example.org'));
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Own Domains] Subdomain referrer is direct with own domains and a referral without them'
+  code: |-
+    const withOwnDomains = createMockData();
+    withOwnDomains.urlSource = 'https://www.example.com/';
+    withOwnDomains.referrerSource = 'https://app.example.com/x';
+    withOwnDomains.ownDomains = [{ domain: ' Example.com ' }];
+
+    runCode(withOwnDomains);
+
+    assertApi('setCookie').wasCalledWith('channel_flow', 'direct/none', cookieOptions, false);
+    assertApi('setCookie').wasNotCalledWith('channel_flow', 'app.example.com/referral', cookieOptions, false);
+
+    const lookalike = createMockData();
+    lookalike.urlSource = 'https://www.example.com/';
+    lookalike.referrerSource = 'https://notexample.com/';
+    lookalike.ownDomains = [{ domain: 'example.com' }];
+
+    runCode(lookalike);
+
+    assertApi('setCookie').wasCalledWith('channel_flow', 'notexample.com/referral', cookieOptions, false);
+
+    const withoutOwnDomains = createMockData();
+    withoutOwnDomains.urlSource = 'https://www.example.com/';
+    withoutOwnDomains.referrerSource = 'https://app.example.com/x';
+
+    runCode(withoutOwnDomains);
+
+    assertApi('setCookie').wasCalledWith('channel_flow', 'app.example.com/referral', cookieOptions, false);
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Compat] Touch details off sets no cf cookies'
+  code: |-
+    const copyMockData = createMockData();
+    copyMockData.urlSource = 'https://site.com/?utm_source=google&utm_medium=cpc&gclid=abc';
+    const names = [];
+    mock('setCookie', (name) => names.push(name));
+
+    runCode(copyMockData);
+
+    assertThat(names).containsExactly('channel_flow', 'channel_flow_first', 'channel_flow_last');
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[First Touch] Written from UTM, click ID or external referrer signals'
+  code: |-
+    [
+      {
+        url: 'https://site.com/?utm_source=Newsletter&utm_medium=email&utm_campaign=dec&utm_id=7',
+        referrer: '',
+        expected: { source: 'Newsletter', medium: 'email', campaign: 'dec', id: '7', landing_page: 'https://site.com/' }
+      },
+      {
+        url: 'https://site.com/l?gclid=G1&fbclid=F1',
+        referrer: '',
+        expected: { source: 'google', medium: 'cpc', gclid: 'G1', fbclid: 'F1', landing_page: 'https://site.com/l' }
+      },
+      {
+        url: 'https://site.com/?fbclid=F1',
+        referrer: 'https://l.facebook.com/x?y=1',
+        expected: { source: 'l.facebook.com', medium: 'referral', fbclid: 'F1', referrer: 'https://l.facebook.com/x' }
+      },
+      {
+        url: 'https://site.com/',
+        referrer: 'https://www.google.com/',
+        expected: { source: 'google', medium: 'organic', referrer: 'https://www.google.com/' }
+      }
+    ].forEach((scenario) => {
+      const copyMockData = createMockData();
+      copyMockData.storeTouchDetails = true;
+      copyMockData.urlSource = scenario.url;
+      copyMockData.referrerSource = scenario.referrer;
+      const set = {};
+      mock('setCookie', (name, value) => { set[name] = value; });
+      mock('getTimestampMillis', 1700000000000);
+
+      runCode(copyMockData);
+
+      Object.keys(scenario.expected).forEach((field) => {
+        assertThat(set['cf_first_' + field], 'cf_first_' + field).isEqualTo(scenario.expected[field]);
+        assertThat(set['cf_last_' + field], 'cf_last_' + field).isEqualTo(scenario.expected[field]);
+      });
+      assertThat(set.cf_first_ts).isEqualTo('1700000000000');
+      assertThat(set.cf_last_ts).isEqualTo('1700000000000');
+    });
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[First Touch] Not rewritten when cf_first_ts exists, and nothing written without a signal'
+  code: |-
+    const existing = createMockData();
+    existing.storeTouchDetails = true;
+    existing.urlSource = 'https://site.com/?utm_source=google&utm_medium=cpc';
+    const set = {};
+    mock('setCookie', (name, value) => { set[name] = value; });
+    mock('getCookieValues', (name) => (name === 'cf_first_ts' ? ['1'] : []));
+
+    runCode(existing);
+
+    assertThat(set.cf_first_source).isUndefined();
+    assertThat(set.cf_first_ts === undefined || set.cf_first_ts === '1').isTrue();
+
+    const direct = createMockData();
+    direct.storeTouchDetails = true;
+    const names = [];
+    mock('getCookieValues', []);
+    mock('setCookie', (name) => names.push(name));
+
+    runCode(direct);
+
+    assertThat(names).containsExactly('channel_flow', 'channel_flow_first', 'channel_flow_last');
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[First Touch] Landing page query is removed unless keepLandingPageQuery is ticked'
+  code: |-
+    [
+      { keep: false, expected: 'https://site.com/p' },
+      { keep: true, expected: 'https://site.com/p?utm_source=a&email=x@y' }
+    ].forEach((scenario) => {
+      const copyMockData = createMockData();
+      copyMockData.storeTouchDetails = true;
+      copyMockData.keepLandingPageQuery = scenario.keep;
+      copyMockData.urlSource = 'https://site.com/p?utm_source=a&email=x@y#h';
+      const set = {};
+      mock('setCookie', (name, value) => { set[name] = value; });
+
+      runCode(copyMockData);
+
+      assertThat(set.cf_first_landing_page).isEqualTo(scenario.expected);
+    });
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Last Touch] Repeat window decides whether the same touch starts a new visit'
+  code: |-
+    const stored = {
+      cf_first_ts: '1600000000000',
+      cf_first_source: 'newsletter',
+      cf_last_ts: '1700000000000',
+      cf_last_source: 'google',
+      cf_last_medium: 'cpc',
+      cf_last_gclid: 'G1',
+      cf_last_landing_page: 'https%3A%2F%2Fsite.com%2F'
+    };
+    [
+      { url: 'https://site.com/?gclid=G1', now: 1700001740000, lastTs: '1700000000000', gclid: 'G1' },
+      { url: 'https://site.com/?gclid=G1', now: 1700001860000, lastTs: '1700001860000', gclid: 'G1' },
+      { url: 'https://site.com/?gclid=G2', now: 1700000060000, lastTs: '1700000060000', gclid: 'G2' }
+    ].forEach((scenario) => {
+      const copyMockData = createMockData();
+      copyMockData.storeTouchDetails = true;
+      copyMockData.urlSource = scenario.url;
+      const set = {};
+      mock('getCookieValues', (name) => (stored[name] ? [stored[name]] : []));
+      mock('getTimestampMillis', scenario.now);
+      mock('setCookie', (name, value) => { set[name] = value; });
+
+      runCode(copyMockData);
+
+      assertThat(set.cf_last_ts).isEqualTo(scenario.lastTs);
+      assertThat(set.cf_last_gclid).isEqualTo(scenario.gclid);
+      assertThat(set.cf_first_source).isEqualTo('newsletter');
+      assertThat(set.cf_first_ts).isEqualTo('1600000000000');
+    });
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Last Touch] Stale fields are deleted with matching domain and path'
+  code: |-
+    const stored = {
+      cf_first_ts: '1600000000000',
+      cf_last_ts: '1700000000000',
+      cf_last_source: 'google',
+      cf_last_medium: 'cpc',
+      cf_last_campaign: 'x',
+      cf_last_gclid: 'G1'
+    };
+    const copyMockData = createMockData();
+    copyMockData.storeTouchDetails = true;
+    copyMockData.urlSource = 'https://site.com/?fbclid=F1';
+    copyMockData.referrerSource = 'https://l.facebook.com/';
+    mock('getCookieValues', (name) => (stored[name] ? [stored[name]] : []));
+    mock('getTimestampMillis', 1700000060000);
+    const deleteOptions = createMockCookieOptions();
+    deleteOptions['max-age'] = 0;
+
+    runCode(copyMockData);
+
+    assertApi('setCookie').wasCalledWith('cf_last_gclid', '', deleteOptions, false);
+    assertApi('setCookie').wasCalledWith('cf_last_campaign', '', deleteOptions, false);
+    assertApi('setCookie').wasCalledWith('cf_last_fbclid', 'F1', cookieOptions, false);
+    assertApi('setCookie').wasCalledWith('cf_last_source', 'l.facebook.com', cookieOptions, false);
+    assertApi('setCookie').wasNotCalledWith('cf_last_source', '', deleteOptions, false);
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Last Touch] Refresh rewrites stored values unchanged (encoded and raw)'
+  code: |-
+    [
+      { noEncode: false, storedLanding: 'https%3A%2F%2Fsite.com%2F' },
+      { noEncode: true, storedLanding: 'https://site.com/' }
+    ].forEach((scenario) => {
+      const stored = { cf_last_ts: '1700000000000', cf_last_landing_page: scenario.storedLanding };
+      const copyMockData = createMockData();
+      copyMockData.storeTouchDetails = true;
+      copyMockData.noEncodeCookie = scenario.noEncode;
+      mock('getCookieValues', (name) => (stored[name] ? [stored[name]] : []));
+
+      runCode(copyMockData);
+
+      assertApi('setCookie').wasCalledWith('cf_last_landing_page', 'https://site.com/', cookieOptions, scenario.noEncode);
+      assertApi('setCookie').wasCalledWith('cf_last_ts', '1700000000000', cookieOptions, scenario.noEncode);
+    });
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Click IDs] Latest value per platform survives other touches and uses its own lifetime'
+  code: |-
+    const lifetimeOptions = (days) => {
+      const options = createMockCookieOptions();
+      options['max-age'] = days * 86400;
+      return options;
+    };
+    [
+      { url: 'https://site.com/?gclid=G1', cookies: {}, name: 'cf_gclid', value: 'G1', days: 90 },
+      { url: 'https://site.com/?ttclid=T1', cookies: { cf_gclid: 'G1' }, name: 'cf_ttclid', value: 'T1', days: 28 },
+      { url: 'https://site.com/?li_fat_id=L1', cookies: {}, name: 'cf_li_fat_id', value: 'L1', days: 365 },
+      { url: 'https://site.com/?rdt_cid=R1', cookies: {}, name: 'cf_rdt_cid', value: 'R1', days: 395 }
+    ].forEach((scenario) => {
+      const copyMockData = createMockData();
+      copyMockData.storeTouchDetails = true;
+      copyMockData.urlSource = scenario.url;
+      const calls = [];
+      mock('getCookieValues', (name) => (scenario.cookies[name] ? [scenario.cookies[name]] : []));
+      mock('setCookie', (name, value, options) => calls.push({ name: name, value: value, options: options }));
+
+      runCode(copyMockData);
+
+      const latest = calls.filter((c) => c.name === scenario.name);
+      assertThat(latest).hasLength(1);
+      assertThat(latest[0].value).isEqualTo(scenario.value);
+      assertThat(latest[0].options).isEqualTo(lifetimeOptions(scenario.days));
+      assertThat(calls.filter((c) => c.name === 'cf_gclid' && scenario.name !== 'cf_gclid')).hasLength(0);
+    });
+
+    const repeat = createMockData();
+    repeat.storeTouchDetails = true;
+    repeat.urlSource = 'https://site.com/?gclid=G1';
+    const repeatNames = [];
+    mock('getCookieValues', (name) => (name === 'cf_gclid' ? ['G1'] : []));
+    mock('setCookie', (name) => repeatNames.push(name));
+    runCode(repeat);
+    assertThat(repeatNames).doesNotContain('cf_gclid');
+
+    const custom = createMockData();
+    custom.storeTouchDetails = true;
+    custom.clickIds = [{ param: 'my_cid', lifetimeDays: '10' }];
+    custom.urlSource = 'https://site.com/?my_cid=M&gclid=G9';
+    const customCalls = {};
+    mock('getCookieValues', []);
+    mock('setCookie', (name, value, options) => { customCalls[name] = { value: value, options: options }; });
+    runCode(custom);
+    assertThat(customCalls.cf_my_cid.value).isEqualTo('M');
+    assertThat(customCalls.cf_my_cid.options).isEqualTo(lifetimeOptions(10));
+    assertThat(customCalls.cf_gclid).isUndefined();
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Cookie Size] Oversized touch fields are skipped, other fields still written'
+  code: |-
+    const copyMockData = createMockData();
+    copyMockData.storeTouchDetails = true;
+    copyMockData.limitCookieSize = true;
+    copyMockData.maxCookieSize = 100;
+    let longCampaign = '';
+    for (let i = 0; i < 300; i++) longCampaign += 'a';
+    copyMockData.urlSource = 'https://site.com/?utm_source=google&utm_medium=cpc&utm_campaign=' + longCampaign;
+    const set = {};
+    mock('setCookie', (name, value) => { set[name] = value; });
+    mock('getTimestampMillis', 1700000000000);
+
+    runCode(copyMockData);
+
+    assertThat(set.cf_first_campaign).isUndefined();
+    assertThat(set.cf_first_source).isEqualTo('google');
+    assertThat(set.cf_first_ts).isEqualTo('1700000000000');
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Cookie Size] Oversized fields do not move the touch time or keep stale values'
+  code: |-
+    let longCampaign = '';
+    for (let i = 0; i < 300; i++) longCampaign += 'a';
+    const firstHit = createMockData();
+    firstHit.storeTouchDetails = true;
+    firstHit.limitCookieSize = true;
+    firstHit.maxCookieSize = 100;
+    firstHit.urlSource = 'https://site.com/?utm_source=google&utm_medium=cpc&utm_campaign=' + longCampaign;
+    const stored = {};
+    mock('setCookie', (name, value) => { stored[name] = value; });
+    mock('getTimestampMillis', 1700000000000);
+    runCode(firstHit);
+    assertThat(stored.cf_last_campaign).isUndefined();
+
+    const secondSet = {};
+    mock('getCookieValues', (name) => (stored[name] ? [stored[name]] : []));
+    mock('setCookie', (name, value) => { secondSet[name] = value; });
+    mock('getTimestampMillis', 1700000005000);
+    runCode(firstHit);
+    assertThat(secondSet.cf_last_ts).isEqualTo('1700000000000');
+
+    let longPath = '';
+    for (let i = 0; i < 150; i++) longPath += 'p';
+    const previous = {
+      cf_first_ts: '1600000000000',
+      cf_last_ts: '1700000000000',
+      cf_last_source: 'google',
+      cf_last_medium: 'cpc',
+      cf_last_landing_page: 'https%3A%2F%2Fsite.com%2Fa'
+    };
+    const newTouch = createMockData();
+    newTouch.storeTouchDetails = true;
+    newTouch.limitCookieSize = true;
+    newTouch.maxCookieSize = 100;
+    newTouch.urlSource = 'https://site.com/' + longPath + '?fbclid=F1';
+    newTouch.referrerSource = 'https://l.facebook.com/';
+    const deleteOptions = createMockCookieOptions();
+    deleteOptions['max-age'] = 0;
+    mock('getCookieValues', (name) => (previous[name] ? [previous[name]] : []));
+    mock('setCookie', () => {});
+    mock('getTimestampMillis', 1700000060000);
+    runCode(newTouch);
+    assertApi('setCookie').wasCalledWith('cf_last_landing_page', '', deleteOptions, false);
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Journey] Paid click IDs set source and medium only when the option is on'
+  code: |-
+    [
+      { url: 'https://site.com/?gclid=G1', referrer: 'https://www.google.com/', option: true, expected: 'google/cpc' },
+      { url: 'https://site.com/?gclid=G1', referrer: 'https://www.google.com/', option: undefined, expected: 'google/organic' },
+      { url: 'https://site.com/?msclkid=M1', referrer: '', option: true, expected: 'bing/cpc' },
+      { url: 'https://site.com/?fbclid=F1', referrer: 'https://l.facebook.com/', option: true, expected: 'l.facebook.com/referral' },
+      { url: 'https://site.com/?epik=E1', referrer: '', option: true, expected: 'direct/none' },
+      { url: 'https://site.com/?gclid=G1&utm_source=news', referrer: '', option: true, expected: 'news/none' }
+    ].forEach((scenario) => {
+      const copyMockData = createMockData();
+      copyMockData.urlSource = scenario.url;
+      copyMockData.referrerSource = scenario.referrer;
+      copyMockData.detectPaidClickIds = scenario.option;
+      const set = {};
+      mock('setCookie', (name, value) => { set[name] = value; });
+      runCode(copyMockData);
+      assertThat(set.channel_flow, scenario.url + ' ' + scenario.option).isEqualTo(scenario.expected);
+    });
+
+    const pinterest = createMockData();
+    pinterest.storeTouchDetails = true;
+    pinterest.urlSource = 'https://site.com/?epik=E1';
+    const touch = {};
+    mock('setCookie', (name, value) => { touch[name] = value; });
+    runCode(pinterest);
+    assertThat(touch.cf_first_epik).isEqualTo('E1');
+    assertThat(touch.cf_first_source).isUndefined();
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[First Touch] A direct first visit is stored only when the option is on'
+  code: |-
+    const set = {};
+    mock('setCookie', (name, value) => { set[name] = value; });
+    mock('getTimestampMillis', 1700000000000);
+    const directFirst = createMockData();
+    directFirst.storeTouchDetails = true;
+    directFirst.firstTouchIncludesDirect = true;
+    directFirst.urlSource = 'https://site.com/home?x=1';
+    runCode(directFirst);
+    assertThat(set.cf_first_source).isEqualTo('(direct)');
+    assertThat(set.cf_first_medium).isEqualTo('(none)');
+    assertThat(set.cf_first_landing_page).isEqualTo('https://site.com/home');
+    assertThat(set.cf_first_ts).isEqualTo('1700000000000');
+    assertThat(set.cf_last_source).isUndefined();
+    assertThat(set.cf_last_ts).isUndefined();
+
+    const later = {};
+    mock('getCookieValues', (name) => (set[name] ? [set[name]] : []));
+    mock('setCookie', (name, value) => { later[name] = value; });
+    mock('getTimestampMillis', 1700100000000);
+    const paid = createMockData();
+    paid.storeTouchDetails = true;
+    paid.firstTouchIncludesDirect = true;
+    paid.urlSource = 'https://site.com/?gclid=G1';
+    runCode(paid);
+    assertThat(later.cf_first_source).isEqualTo('(direct)');
+    assertThat(later.cf_first_ts).isEqualTo('1700000000000');
+    assertThat(later.cf_last_source).isEqualTo('google');
+    assertThat(later.cf_last_ts).isEqualTo('1700100000000');
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[First Touch] A direct first touch is only written on the visitor first hit'
+  code: |-
+    const set = {};
+    mock('setCookie', (name, value) => { set[name] = value; });
+    mock('getCookieValues', (name) => (name === 'channel_flow' || name === 'channel_flow_last' ? ['google%2Fcpc'] : []));
+    const returning = createMockData();
+    returning.storeTouchDetails = true;
+    returning.firstTouchIncludesDirect = true;
+    returning.urlSource = 'https://site.com/products/shoes';
+    returning.referrerSource = 'https://site.com/';
+    runCode(returning);
+    assertThat(set.cf_first_source, 'internal page').isUndefined();
+    assertThat(set.cf_first_ts, 'internal page ts').isUndefined();
+
+    const gateway = createMockData();
+    gateway.storeTouchDetails = true;
+    gateway.firstTouchIncludesDirect = true;
+    gateway.urlSource = 'https://site.com/checkout/success';
+    gateway.referrerSource = 'https://pay.example.org/';
+    gateway.ignoreReferrerExpression = 'pay\\..*';
+    runCode(gateway);
+    assertThat(set.cf_first_source, 'ignored gateway').isUndefined();
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
+- name: '[Journey] Paid click ID detection does not depend on the click ID table'
+  code: |-
+    const copyMockData = createMockData();
+    copyMockData.detectPaidClickIds = true;
+    copyMockData.clickIds = [{ param: 'my_cid', lifetimeDays: '10' }];
+    copyMockData.urlSource = 'https://site.com/?gclid=G1';
+    copyMockData.referrerSource = 'https://www.google.com/';
+    const set = {};
+    mock('setCookie', (name, value) => { set[name] = value; });
+    runCode(copyMockData);
+    assertThat(set.channel_flow).isEqualTo('google/cpc');
+    assertApi('gtmOnSuccess').wasCalled();
+    assertApi('gtmOnFailure').wasNotCalled();
 setup: |-
+  const Object = require('Object');
   const createMockData = () => ({
     urlSource: 'https://demo.stape.io/',
     referrerSource: '',
@@ -1874,20 +2224,30 @@ setup: |-
 
   const mockData = createMockData();
 
-  const cookieOptions = {
-      domain: 'auto',
-      path: '/',
-      samesite: 'Lax',
-      secure: true,
-      httpOnly: false
+  const createMockCookieOptions = () => {
+    const options = { domain: 'auto', path: '/', samesite: 'Lax', secure: true, httpOnly: false };
+    options['max-age'] = 63072000;
+    return options;
   };
-  cookieOptions['max-age'] = 63072000;
+  const cookieOptions = createMockCookieOptions();
 
   mock('getAllEventData', () => ({}));
+  mock('getRequestHeader', () => undefined);
   mock('getCookieValues', []);
 
 
 ___NOTES___
+
+2026-12-09 - Change Notes:
+  - Add "Store first and last touch details" option (off by default): stores the first and last marketing touch (UTM parameters including utm_id, click IDs, landing page, referrer and touch time) in cf_first_* and cf_last_* cookies, and the latest value of each click ID in cf_<click ID> cookies with a per-platform lifetime
+  - A marketing touch is a visit with UTM parameters, a click ID or an external referrer; click IDs without UTM parameters set the source and medium (e.g. gclid gives google / cpc), except fbclid and epik
+  - The last touch only restarts for the same source, medium, campaign and click IDs after the "Repeat touch window" (30 minutes by default), and last-touch cookies the new touch doesn't have are deleted
+  - Add "Own Domains" so referrers on your other subdomains count as internal visits
+  - Add "Use click IDs to detect paid traffic" (on by default): a visit with no UTM source or medium but with a click ID only added to ad clicks (gclid, gbraid, wbraid, dclid, msclkid, ttclid, li_fat_id, twclid, ScCid, rdt_cid) is recorded in the journey as that platform's paid traffic, e.g. google/cpc instead of google/organic. fbclid and epik never count. Tags saved before this version keep their previous journey until they are opened and saved
+  - Add "First touch includes direct visits" (off by default): the first touch can be the very first visit, stored as (direct) / (none)
+  - The "auto" cookie domain now resolves to the registrable domain of page_location (or the Referer header), like Stape's TikTok, Snapchat, Reddit, Pinterest and X tags; this is the same domain as before when the server container runs on a subdomain of the website. If your server container is not on a subdomain of your website, browsers now reject the cookies: set a custom cookie domain or serve the container from your website's domain
+  - Cookie permissions now allow any cookie name, so custom click ID parameters can be stored
+  - Add unit tests for the domain resolution, own domains, first and last touch, click ID cookies, consent and cookie size
 
 2026-12-02 - Change Notes:
   - Add "Limit cookie size" option (on by default for new tags, off for existing ones) with a configurable maximum of up to 4096 bytes, so the channel_flow cookie no longer grows past the browser limit or makes servers like nginx reject requests with "400 Bad Request - Request Header Or Cookie Too Large"
